@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HefML | 2026 WNBA Monte Carlo Playoff Sim</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06060a;--surface:#0d0d14;--surface2:#13131e;--surface3:#1a1a28;
+  --border:#ffffff12;--border2:#ffffff20;--border3:#ffffff35;
+  --text:#f0f0f8;--text2:#9494b0;--text3:#5a5a72;
+  --accent:#e040fb;--accent2:#7c4dff;--accent3:#00e5ff;
+  --green:#4ade80;--green2:#86efac;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;
+  --gold:#fbbf24;--silver:#94a3b8;--bronze:#cd7c3a;
+  --font-head:'Bebas Neue',sans-serif;
+  --font-body:'Space Grotesk',sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+html{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh}
+body{min-height:100vh}
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(6,6,10,0.94);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:56px;
+}
+.nav-brand{
+  font-family:var(--font-head);font-size:1.4rem;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.nav-badge{font-family:var(--font-mono);font-size:0.7rem;color:var(--text3);border:1px solid var(--border);border-radius:4px;padding:2px 10px}
+.nav-right{display:flex;gap:8px;align-items:center}
+.nav-sim-count{font-family:var(--font-mono);font-size:0.72rem;color:var(--accent3)}
+.hero{
+  padding:3rem 2rem 2.5rem;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(224,64,251,0.1) 0%,transparent 65%);
+  border-bottom:1px solid var(--border);text-align:center;
+}
+.hero-eyebrow{
+  font-family:var(--font-mono);font-size:0.7rem;letter-spacing:3px;color:var(--accent3);
+  text-transform:uppercase;margin-bottom:0.75rem;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';display:block;width:32px;height:1px;background:var(--accent3);opacity:0.4}
+.hero-title{
+  font-family:var(--font-head);font-size:clamp(2.5rem,7vw,5rem);letter-spacing:4px;line-height:0.9;
+  background:linear-gradient(135deg,#fff 0%,var(--accent) 60%,var(--accent2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:0.75rem;
+}
+.hero-sub{font-size:0.9rem;color:var(--text2);max-width:540px;margin:0 auto 2rem;line-height:1.6}
+.hero-chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.chip{
+  font-family:var(--font-mono);font-size:0.7rem;letter-spacing:1px;
+  border:1px solid var(--border2);border-radius:20px;padding:5px 14px;
+  color:var(--text2);
+}
+.chip span{color:var(--accent3)}
+main{max-width:1100px;margin:0 auto;padding:2rem}
+.tab-bar{display:flex;gap:4px;margin-bottom:2rem;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab-btn{
+  background:none;border:none;color:var(--text2);font-family:var(--font-body);
+  font-size:0.82rem;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;
+  padding:8px 16px;cursor:pointer;transition:all 0.15s;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel-title{font-family:var(--font-head);font-size:1.6rem;letter-spacing:3px;margin-bottom:0.25rem}
+.panel-sub{font-size:0.8rem;color:var(--text3);font-family:var(--font-mono);margin-bottom:1.5rem}
+
+/* ODDS TABLE */
+.odds-table-wrap{overflow-x:auto}
+table.odds-table{width:100%;border-collapse:collapse;font-size:0.85rem}
+table.odds-table th{
+  font-family:var(--font-mono);font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;
+  color:var(--text3);padding:6px 12px;text-align:right;border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+table.odds-table th:first-child{text-align:left}
+table.odds-table td{padding:7px 12px;text-align:right;border-bottom:1px solid var(--border)}
+table.odds-table td:first-child{text-align:left;font-weight:600}
+table.odds-table tr:hover td{background:var(--surface2)}
+table.odds-table tr:last-child td{border-bottom:none}
+.rank-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;font-size:0.7rem;font-weight:600;
+  font-family:var(--font-mono);margin-right:8px;
+}
+.team-name-cell{display:flex;align-items:center;white-space:nowrap}
+.pct-bar-wrap{display:inline-flex;align-items:center;gap:6px;width:100%}
+.pct-bar-bg{flex:1;height:5px;background:var(--border);border-radius:2px;overflow:hidden;min-width:40px}
+.pct-bar-fill{height:100%;border-radius:2px;transition:width 0.5s ease}
+.pct-val{font-family:var(--font-mono);font-size:0.8rem;min-width:38px;text-align:right}
+.tier-row td{background:var(--surface3)!important;padding:4px 12px;font-family:var(--font-mono);font-size:0.65px;letter-spacing:1px;color:var(--text3)}
+
+/* BRACKET */
+.bracket-outer{overflow-x:auto;padding-bottom:1rem}
+.bracket{display:grid;grid-template-columns:220px 160px 140px 220px;gap:0;min-width:740px}
+.bracket-col{display:flex;flex-direction:column;position:relative}
+.bracket-col-title{
+  font-family:var(--font-mono);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text3);text-align:center;padding:0 0 12px;
+}
+.matchup{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;margin:4px 6px;
+}
+.matchup-team{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;font-size:0.8rem;
+}
+.matchup-team:first-child{border-bottom:1px solid var(--border)}
+.matchup-seed{font-family:var(--font-mono);font-size:0.65rem;color:var(--text3);margin-right:6px;min-width:16px}
+.matchup-pct{font-family:var(--font-mono);font-size:0.72rem;color:var(--text2)}
+.matchup-winner{color:var(--green);font-weight:600}
+.connector{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:1.2rem}
+.finals-box{
+  grid-column:2/4;background:var(--surface2);border:1px solid var(--accent);
+  border-radius:12px;padding:1.5rem;margin:8px;text-align:center;
+}
+.finals-title{font-family:var(--font-head);font-size:1.2rem;letter-spacing:3px;color:var(--accent);margin-bottom:1rem}
+.finalist{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.finalist:first-of-type{border-bottom:1px solid var(--border)}
+.finalist-name{font-weight:600}
+.finalist-pct{font-family:var(--font-mono);font-size:0.8rem;color:var(--accent3)}
+.vs-text{font-family:var(--font-head);font-size:1.5rem;color:var(--text3);padding:6px 0}
+
+/* EXPECTED SEEDING */
+.seeding-grid{display:grid;gap:8px}
+.seed-row{
+  display:grid;grid-template-columns:36px 1fr 80px 80px 80px;
+  gap:12px;align-items:center;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:10px 14px;transition:border-color 0.15s;
+}
+.seed-row:hover{border-color:var(--border2)}
+.seed-num{font-family:var(--font-head);font-size:1.6rem;color:var(--border3)}
+.seed-team{font-weight:600}
+.seed-wins{font-family:var(--font-mono);font-size:0.8rem;color:var(--text2);text-align:right}
+.seed-po{font-family:var(--font-mono);font-size:0.8rem;text-align:right}
+.seed-champ{font-family:var(--font-mono);font-size:0.85rem;font-weight:600;text-align:right}
+.bubble-zone{
+  border:1px dashed var(--border3);border-radius:8px;padding:12px;
+  margin:12px 0;font-family:var(--font-mono);font-size:0.7rem;color:var(--text3);
+  letter-spacing:1px;text-transform:uppercase;text-align:center;
+}
+
+/* CHART */
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+.chart-label{font-family:var(--font-mono);font-size:0.75rem;letter-spacing:1px;color:var(--text2);margin-bottom:1rem}
+.stacked-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sb-team{font-size:0.78rem;width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.sb-bar{flex:1;display:flex;height:20px;border-radius:4px;overflow:hidden}
+.sb-seg{height:100%;transition:width 0.4s}
+.sb-total{font-family:var(--font-mono);font-size:0.7rem;color:var(--text3);width:30px;text-align:right;flex-shrink:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:1rem}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:0.72rem;color:var(--text2)}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* WIN DIST */
+.wins-dist-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.wd-team{font-size:0.78rem;width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.wd-bar-wrap{flex:1;background:var(--border);border-radius:3px;height:10px;overflow:hidden}
+.wd-bar{height:100%;border-radius:3px}
+.wd-label{font-family:var(--font-mono);font-size:0.7rem;color:var(--text2);min-width:60px;text-align:right}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+@media(max-width:640px){nav{padding:0 1rem}main{padding:1rem}.hero-title{font-size:2.5rem}}
+</style>
+</head>
+<body>
+<nav>
+  <span class="nav-brand">HefML &mdash; Monte Carlo</span>
+  <div class="nav-right">
+    <span class="nav-sim-count">20,000 sims</span>
+    <span class="nav-badge">2026 WNBA</span>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">HefML Predictive Model</div>
+  <div class="hero-title">2026 WNBA<br>Playoff Simulation</div>
+  <div class="hero-sub">Monte Carlo simulation using game-level spread and win probability predictions. Each sim runs the full 44-game regular season, seeds the top 8 teams, and plays through a 3-5-7 bracket.</div>
+  <div class="hero-chips">
+    <span class="chip"><span>20,000</span> simulations</span>
+    <span class="chip"><span>330</span> games modeled</span>
+    <span class="chip">3&ndash;5&ndash;7 format</span>
+    <span class="chip">Top 8 seed</span>
+    <span class="chip">Home court: higher seed</span>
+  </div>
+</div>
+
+<main>
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('odds',this)">Championship Odds</button>
+  <button class="tab-btn" onclick="showTab('seeding',this)">Expected Seeding</button>
+  <button class="tab-btn" onclick="showTab('paths',this)">Outcome Paths</button>
+  <button class="tab-btn" onclick="showTab('wins',this)">Win Totals</button>
+</div>
+
+<div id="tab-odds" class="tab-panel active">
+  <div class="panel-title">Championship Odds</div>
+  <div class="panel-sub">// probability of each outcome across 20,000 simulated seasons</div>
+  <div class="odds-table-wrap" id="odds-table"></div>
+</div>
+
+<div id="tab-seeding" class="tab-panel">
+  <div class="panel-title">Expected Playoff Seeding</div>
+  <div class="panel-sub">// most likely seed based on sim win-total distributions</div>
+  <div id="seeding-container"></div>
+</div>
+
+<div id="tab-paths" class="tab-panel">
+  <div class="panel-title">Outcome Paths</div>
+  <div class="panel-sub">// stacked probability: how far each team goes in the playoffs</div>
+  <div class="chart-wrap">
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#4ade80"></span>Champion</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#60a5fa"></span>Finals loss</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#c084fc"></span>Semi exit</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#fb923c"></span>R1 exit</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#1a1a28"></span>Missed playoffs</span>
+    </div>
+    <div id="paths-chart"></div>
+  </div>
+</div>
+
+<div id="tab-wins" class="tab-panel">
+  <div class="panel-title">Projected Win Totals</div>
+  <div class="panel-sub">// mean projected wins with 10th/90th percentile range</div>
+  <div class="chart-wrap">
+    <div id="wins-chart"></div>
+  </div>
+</div>
+</main>
+
+<script>
+const RESULTS = {"New York Liberty": {"playoff_pct": 0.85515, "seed1_pct": 0.08135, "r1_exit_pct": 0.4215, "sf_exit_pct": 0.2474, "finalist_pct": 0.18625, "champ_pct": 0.06775, "avg_wins": 24.72625, "wins_p10": 21, "wins_p90": 29, "elo": 1549.54584091752}, "Connecticut Sun": {"playoff_pct": 0.0475, "seed1_pct": 5e-05, "r1_exit_pct": 0.03675, "sf_exit_pct": 0.0087, "finalist_pct": 0.00205, "champ_pct": 0.0002, "avg_wins": 15.9071, "wins_p10": 12, "wins_p90": 20, "elo": 1357.68434079134}, "Toronto Tempo": {"playoff_pct": 0.4092, "seed1_pct": 0.0055, "r1_exit_pct": 0.2654, "sf_exit_pct": 0.0961, "finalist_pct": 0.0477, "champ_pct": 0.0113, "avg_wins": 20.6886, "wins_p10": 17, "wins_p90": 25, "elo": 1498.796125}, "Washington Mystics": {"playoff_pct": 0.1609, "seed1_pct": 0.0005, "r1_exit_pct": 0.1205, "sf_exit_pct": 0.03165, "finalist_pct": 0.00875, "champ_pct": 0.0014, "avg_wins": 18.2249, "wins_p10": 14, "wins_p90": 22, "elo": 1334.32867321823}, "Seattle Storm": {"playoff_pct": 0.63485, "seed1_pct": 0.021, "r1_exit_pct": 0.3982, "sf_exit_pct": 0.1586, "finalist_pct": 0.07805, "champ_pct": 0.01955, "avg_wins": 22.54995, "wins_p10": 18, "wins_p90": 27, "elo": 1511.1499249599}, "Golden State Valkyries": {"playoff_pct": 0.4267, "seed1_pct": 0.00665, "r1_exit_pct": 0.28505, "sf_exit_pct": 0.09945, "finalist_pct": 0.0422, "champ_pct": 0.01015, "avg_wins": 20.93, "wins_p10": 17, "wins_p90": 25, "elo": 1509.33365369667}, "Indiana Fever": {"playoff_pct": 0.78445, "seed1_pct": 0.0533, "r1_exit_pct": 0.4136, "sf_exit_pct": 0.21245, "finalist_pct": 0.1584, "champ_pct": 0.0541, "avg_wins": 24.0629, "wins_p10": 20, "wins_p90": 28, "elo": 1611.50374675531}, "Dallas Wings": {"playoff_pct": 0.0912, "seed1_pct": 0.00055, "r1_exit_pct": 0.06825, "sf_exit_pct": 0.01755, "finalist_pct": 0.0054, "champ_pct": 0.0007, "avg_wins": 17.2425, "wins_p10": 13, "wins_p90": 21, "elo": 1302.41165437488}, "Las Vegas Aces": {"playoff_pct": 0.9084, "seed1_pct": 0.13955, "r1_exit_pct": 0.37745, "sf_exit_pct": 0.2567, "finalist_pct": 0.27425, "champ_pct": 0.12865, "avg_wins": 26.02375, "wins_p10": 22, "wins_p90": 30, "elo": 1758.13314139732}, "Phoenix Mercury": {"playoff_pct": 0.7575, "seed1_pct": 0.045, "r1_exit_pct": 0.4131, "sf_exit_pct": 0.20775, "finalist_pct": 0.13665, "champ_pct": 0.04465, "avg_wins": 23.9244, "wins_p10": 20, "wins_p90": 28, "elo": 1581.47679325986}, "Portland Fire": {"playoff_pct": 0.3869, "seed1_pct": 0.00515, "r1_exit_pct": 0.25775, "sf_exit_pct": 0.08925, "finalist_pct": 0.0399, "champ_pct": 0.0107, "avg_wins": 20.6681, "wins_p10": 17, "wins_p90": 25, "elo": 1494.962825}, "Chicago Sky": {"playoff_pct": 0.05955, "seed1_pct": 0.0002, "r1_exit_pct": 0.04675, "sf_exit_pct": 0.0107, "finalist_pct": 0.0021, "champ_pct": 0.0002, "avg_wins": 16.5522, "wins_p10": 13, "wins_p90": 21, "elo": 1277.4918252121}, "Los Angeles Sparks": {"playoff_pct": 0.5319, "seed1_pct": 0.01315, "r1_exit_pct": 0.328, "sf_exit_pct": 0.13215, "finalist_pct": 0.07175, "champ_pct": 0.0201, "avg_wins": 22.03905, "wins_p10": 18, "wins_p90": 26, "elo": 1457.72747582835}, "Minnesota Lynx": {"playoff_pct": 0.97175, "seed1_pct": 0.29975, "r1_exit_pct": 0.29155, "sf_exit_pct": 0.2209, "finalist_pct": 0.4593, "champ_pct": 0.2934, "avg_wins": 28.1129, "wins_p10": 24, "wins_p90": 32, "elo": 1662.94159070585}, "Atlanta Dream": {"playoff_pct": 0.97405, "seed1_pct": 0.3283, "r1_exit_pct": 0.27615, "sf_exit_pct": 0.21065, "finalist_pct": 0.48725, "champ_pct": 0.33715, "avg_wins": 28.3474, "wins_p10": 24, "wins_p90": 32, "elo": 1666.29693643232}};
+const N_SIMS = 20000;
+
+const TEAM_COLORS = {
+  'Las Vegas Aces':'#c084fc','Atlanta Dream':'#f87171',
+  'Minnesota Lynx':'#4ade80','Indiana Fever':'#fb923c',
+  'Phoenix Mercury':'#f97316','New York Liberty':'#60a5fa',
+  'Seattle Storm':'#2dd4bf','Golden State Valkyries':'#facc15',
+  'Toronto Tempo':'#f472b6','Portland Fire':'#ff7043',
+  'Los Angeles Sparks':'#a78bfa','Connecticut Sun':'#fbbf24',
+  'Washington Mystics':'#ef5350','Dallas Wings':'#38bdf8',
+  'Chicago Sky':'#22d3ee'
+};
+
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── ODDS TABLE ──────────────────────────────────────────────────────────────
+function renderOddsTable(){
+  const sortedTeams = Object.entries(RESULTS).sort((a,b)=>b[1].champ_pct-a[1].champ_pct);
+  
+  function pctBar(val, color, maxVal=1){
+    const w = (val/maxVal*100).toFixed(1);
+    return '<div class="pct-bar-wrap"><div class="pct-bar-bg"><div class="pct-bar-fill" style="width:'+w+'%;background:'+color+'"></div></div><span class="pct-val" style="color:'+color+'">'+(val*100).toFixed(1)+'%</span></div>';
+  }
+  
+  let html = '<table class="odds-table"><thead><tr>';
+  html += '<th style="text-align:left">Team</th>';
+  html += '<th>Avg Wins</th>';
+  html += '<th>Playoffs</th>';
+  html += '<th>No.1 Seed</th>';
+  html += '<th>Semis</th>';
+  html += '<th>Finals</th>';
+  html += '<th>Champion</th>';
+  html += '</tr></thead><tbody>';
+  
+  let lastTier = '';
+  sortedTeams.forEach(([team, r], i) => {
+    const tier = r.playoff_pct > 0.85 ? 'ELITE' : r.playoff_pct > 0.6 ? 'CONTENDER' : r.playoff_pct > 0.3 ? 'BUBBLE' : 'LONGSHOT';
+    const c = TEAM_COLORS[team] || '#9494b0';
+    const rankColor = i===0 ? '#fbbf24' : i===1 ? '#94a3b8' : i===2 ? '#cd7c3a' : '#5a5a72';
+    
+    html += '<tr>';
+    html += '<td><div class="team-name-cell"><span class="rank-badge" style="background:'+rankColor+'22;color:'+rankColor+'">'+(i+1)+'</span>'+team+'</div></td>';
+    html += '<td><span style="font-family:var(--font-mono);color:var(--text2)">'+r.avg_wins.toFixed(1)+'</span></td>';
+    html += '<td>'+pctBar(r.playoff_pct,'#60a5fa')+'</td>';
+    html += '<td>'+pctBar(r.seed1_pct,'#c084fc',0.35)+'</td>';
+    html += '<td>'+pctBar(r.finalist_pct - r.champ_pct,'#a78bfa',0.55)+'</td>';
+    html += '<td>'+pctBar(r.finalist_pct,'#38bdf8',0.55)+'</td>';
+    html += '<td>'+pctBar(r.champ_pct,c,0.35)+'</td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('odds-table').innerHTML = html;
+}
+renderOddsTable();
+
+// ── SEEDING ─────────────────────────────────────────────────────────────────
+function renderSeeding(){
+  const sortedTeams = Object.entries(RESULTS).sort((a,b)=>b[1].avg_wins-a[1].avg_wins);
+  let html = '<div class="seeding-grid">';
+  
+  sortedTeams.forEach(([team, r], i) => {
+    const seed = i+1;
+    const c = TEAM_COLORS[team] || '#9494b0';
+    const isPlayoff = seed <= 8;
+    const isBubble = seed >= 7 && seed <= 9;
+    
+    if(seed === 9){
+      html += '</div><div class="bubble-zone">&#8212; Playoff cutline (approx.) &#8212;</div><div class="seeding-grid">';
+    }
+    
+    const po_pct = (r.playoff_pct*100).toFixed(0)+'%';
+    const champ_pct = (r.champ_pct*100).toFixed(1)+'%';
+    
+    html += '<div class="seed-row" style="'+(isPlayoff?'border-left:3px solid '+c:'')+'">'; 
+    html += '<div class="seed-num">'+(isPlayoff?seed:'–')+'</div>';
+    html += '<div><div class="seed-team">'+ team +'</div><div style="font-size:0.7rem;color:var(--text3);font-family:var(--font-mono)">ELO: '+r.elo.toFixed(0)+'</div></div>';
+    html += '<div class="seed-wins" title="Avg wins">'+r.avg_wins.toFixed(1)+' W<div style="font-size:0.62rem">avg</div></div>';
+    html += '<div class="seed-po" style="color:'+(r.playoff_pct>0.7?'var(--green)':r.playoff_pct>0.4?'var(--amber)':'var(--red)')+'">'+po_pct+'<div style="font-size:0.62rem;color:var(--text3)">playoffs</div></div>';
+    html += '<div class="seed-champ" style="color:'+c+'">'+champ_pct+'<div style="font-size:0.62rem;color:var(--text3)">champ</div></div>';
+    html += '</div>';
+  });
+  html += '</div>';
+  document.getElementById('seeding-container').innerHTML = html;
+}
+renderSeeding();
+
+// ── PATHS CHART ──────────────────────────────────────────────────────────────
+function renderPaths(){
+  const sortedTeams = Object.entries(RESULTS).sort((a,b)=>b[1].champ_pct-a[1].champ_pct);
+  let html = '';
+  
+  sortedTeams.forEach(([team, r]) => {
+    const missed = 1 - r.playoff_pct;
+    const r1_exit = r.r1_exit_pct;
+    const sf_exit = r.sf_exit_pct;
+    // Finals loss = finalist but not champ
+    const finals_loss = r.finalist_pct - r.champ_pct;
+    const champ = r.champ_pct;
+    const c = TEAM_COLORS[team] || '#9494b0';
+    
+    const total = (champ + finals_loss + sf_exit + r1_exit + missed);
+    function w(v){ return (v/total*100).toFixed(2)+'%'; }
+    
+    html += '<div class="stacked-bar-row">';
+    html += '<div class="sb-team" style="color:'+(r.playoff_pct>0.7?c:'var(--text3)')+'">'+team+'</div>';
+    html += '<div class="sb-bar">';
+    if(champ > 0.001) html += '<div class="sb-seg" style="width:'+w(champ)+';background:#4ade80" title="Champion: '+(champ*100).toFixed(1)+'%"></div>';
+    if(finals_loss > 0.001) html += '<div class="sb-seg" style="width:'+w(finals_loss)+';background:#60a5fa" title="Finals loss: '+(finals_loss*100).toFixed(1)+'%"></div>';
+    if(sf_exit > 0.001) html += '<div class="sb-seg" style="width:'+w(sf_exit)+';background:#c084fc" title="Semi exit: '+(sf_exit*100).toFixed(1)+'%"></div>';
+    if(r1_exit > 0.001) html += '<div class="sb-seg" style="width:'+w(r1_exit)+';background:#fb923c" title="R1 exit: '+(r1_exit*100).toFixed(1)+'%"></div>';
+    if(missed > 0.001) html += '<div class="sb-seg" style="width:'+w(missed)+';background:#1a1a28" title="Missed playoffs: '+(missed*100).toFixed(1)+'%"></div>';
+    html += '</div>';
+    html += '<div class="sb-total">'+(r.champ_pct*100).toFixed(0)+'%</div>';
+    html += '</div>';
+  });
+  
+  document.getElementById('paths-chart').innerHTML = html;
+}
+renderPaths();
+
+// ── WINS CHART ───────────────────────────────────────────────────────────────
+function renderWins(){
+  const sortedTeams = Object.entries(RESULTS).sort((a,b)=>b[1].avg_wins-a[1].avg_wins);
+  const maxWins = 35;
+  let html = '';
+  
+  sortedTeams.forEach(([team, r]) => {
+    const c = TEAM_COLORS[team] || '#9494b0';
+    const pct = r.avg_wins/maxWins*100;
+    const p10 = r.wins_p10/maxWins*100;
+    const p90 = r.wins_p90/maxWins*100;
+    
+    html += '<div class="wins-dist-row">';
+    html += '<div class="wd-team" style="color:'+(r.playoff_pct>0.6?c:'var(--text2)')+'">'+team+'</div>';
+    html += '<div style="flex:1;position:relative;height:16px">';
+    // CI band
+    html += '<div style="position:absolute;top:3px;height:10px;background:'+c+'22;border-radius:2px;left:'+p10+'%;width:'+(p90-p10)+'%"></div>';
+    // Mean bar
+    html += '<div style="position:absolute;top:0;height:16px;width:3px;background:'+c+';border-radius:2px;left:'+pct+'%"></div>';
+    html += '</div>';
+    html += '<div class="wd-label" style="color:'+c+'">'+r.avg_wins.toFixed(1)+' W</div>';
+    html += '</div>';
+  });
+  
+  // Legend
+  html += '<div style="margin-top:1rem;font-size:0.7rem;color:var(--text3);font-family:var(--font-mono)">';
+  html += '&#9646; mean wins &nbsp;&nbsp; shaded = 10th&ndash;90th percentile range';
+  html += '</div>';
+  
+  document.getElementById('wins-chart').innerHTML = html;
+}
+renderWins();
+</script>
+</body>
+</html>
