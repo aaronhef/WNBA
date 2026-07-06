@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HefML WNBA Almanac</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,900&family=JetBrains+Mono:wght@400;500;700&family=Archivo:wght@400;500;600;700;900&display=swap');
+
+:root{
+  --paper:#f3ead7;
+  --paper2:#ece0c6;
+  --ink:#1c1a2e;
+  --ink-soft:#46415f;
+  --flame:#e4572e;
+  --flame-dk:#b8381a;
+  --teal:#1f6f6b;
+  --gold:#c98a1a;
+  --rule:#2a2740;
+  --line:rgba(28,26,46,.16);
+  --card:#fbf5e6;
+  --shadow:rgba(28,26,46,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root.auto{
+    --paper:#16131f;--paper2:#1d1928;--ink:#f0e9d8;--ink-soft:#b3acc4;
+    --flame:#f4724d;--flame-dk:#e4572e;--teal:#4fb0a8;--gold:#e0a93f;
+    --rule:#3a3552;--line:rgba(240,233,216,.16);--card:#1d1928;--shadow:rgba(0,0,0,.4);
+  }
+}
+:root.dark{
+  --paper:#16131f;--paper2:#1d1928;--ink:#f0e9d8;--ink-soft:#b3acc4;
+  --flame:#f4724d;--flame-dk:#e4572e;--teal:#4fb0a8;--gold:#e0a93f;
+  --rule:#3a3552;--line:rgba(240,233,216,.16);--card:#1d1928;--shadow:rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Archivo',system-ui,sans-serif;
+  line-height:1.5;
+  font-size:16px;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(228,87,46,.05), transparent 38%),
+    radial-gradient(circle at 88% 92%, rgba(31,111,107,.05), transparent 40%);
+  min-height:100vh;
+}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px 80px}
+
+.masthead{padding:26px 0 14px;border-bottom:3px double var(--rule);position:relative}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.32em;
+  text-transform:uppercase;color:var(--flame);font-weight:700;display:flex;
+  justify-content:space-between;flex-wrap:wrap;gap:6px}
+.title{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(40px,11vw,86px);
+  line-height:.92;letter-spacing:-.02em;margin:6px 0 4px}
+.title .wnba{color:var(--flame)}
+.subtitle{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(15px,3.6vw,21px);
+  color:var(--ink-soft);font-weight:400}
+.dateline{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft);margin-top:10px;
+  display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.theme-btn{position:absolute;top:26px;right:0;background:none;border:1px solid var(--line);
+  color:var(--ink-soft);font-family:'JetBrains Mono',monospace;font-size:11px;
+  padding:6px 10px;border-radius:2px;cursor:pointer;letter-spacing:.1em}
+.theme-btn:hover{border-color:var(--flame);color:var(--flame)}
+.theme-btn:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--line);
+  margin-top:0}
+.strip .cell{padding:14px 8px;text-align:center;border-right:1px solid var(--line)}
+.strip .cell:last-child{border-right:none}
+.strip .num{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(22px,6vw,34px);
+  line-height:1;color:var(--ink)}
+.strip .lab{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-soft);margin-top:5px}
+
+.section{margin-top:46px}
+.shead{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--rule);
+  padding-bottom:7px;margin-bottom:18px}
+.shead .kicker{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--flame);
+  font-weight:700;letter-spacing:.2em}
+.shead h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(22px,5.5vw,32px);
+  letter-spacing:-.01em;flex:1}
+.shead .meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-soft);
+  letter-spacing:.1em;text-align:right}
+.lede{font-family:'Fraunces',serif;font-size:17px;line-height:1.55;color:var(--ink-soft);
+  max-width:62ch;margin-bottom:22px;font-weight:400}
+.lede b{color:var(--ink);font-weight:600}
+
+.ladder{display:flex;flex-direction:column;gap:2px}
+.rung{display:grid;grid-template-columns:34px 1fr;gap:0;align-items:stretch;
+  background:var(--card);border:1px solid var(--line);border-radius:3px;overflow:hidden;
+  cursor:pointer;transition:transform .08s,box-shadow .12s}
+.rung:hover{transform:translateX(3px);box-shadow:-3px 0 0 var(--flame)}
+.rung:focus-visible{outline:2px solid var(--flame);outline-offset:1px}
+.rung .rk{background:var(--ink);color:var(--paper);font-family:'Fraunces',serif;font-weight:900;
+  font-size:18px;display:flex;align-items:center;justify-content:center}
+.rung.po .rk{background:var(--flame)}
+.rung .body{padding:10px 13px;min-width:0}
+.rung .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rung .nm{font-family:'Fraunces',serif;font-weight:600;font-size:17px}
+.rung .ab{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-soft);
+  border:1px solid var(--line);padding:1px 5px;border-radius:2px;letter-spacing:.08em}
+.rung .tier{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--teal);margin-left:auto;font-weight:700}
+.rung .rec{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--ink)}
+.rung .barwrap{margin-top:8px;height:7px;background:var(--paper2);border-radius:4px;
+  position:relative;overflow:hidden}
+.rung .barfill{position:absolute;top:0;bottom:0;border-radius:4px}
+.rung .barfill.pos{background:linear-gradient(90deg,var(--teal),var(--flame));left:50%}
+.rung .barfill.neg{background:linear-gradient(90deg,var(--flame-dk),var(--gold));right:50%}
+.rung .barmid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink-soft);opacity:.4}
+.rung .det{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-soft);
+  margin-top:7px;display:flex;gap:14px;flex-wrap:wrap}
+.rung .det b{color:var(--ink);font-weight:700}
+
+.tdetail{grid-column:1/-1;background:var(--paper2);border-top:1px dashed var(--line);
+  padding:0;max-height:0;overflow:hidden;transition:max-height .28s ease}
+.tdetail.open{max-height:600px}
+.tdetail .inner{padding:14px 16px}
+.miniline{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);
+  display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)}
+.miniline b{color:var(--ink)}
+
+.confgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.confgrid{grid-template-columns:1fr}}
+.conftbl{background:var(--card);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.conftbl .ch{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;font-weight:700;padding:9px 13px;background:var(--ink);color:var(--paper)}
+.conftbl .ch.west{background:var(--teal)}
+.crow{display:grid;grid-template-columns:22px 1fr auto auto;gap:9px;align-items:center;
+  padding:8px 13px;border-bottom:1px solid var(--line);font-size:14px}
+.crow:last-child{border-bottom:none}
+.crow.cut{border-bottom:2px solid var(--flame)}
+.crow .cr{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft)}
+.crow .cn{font-family:'Fraunces',serif;font-weight:500}
+.crow .cw{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px}
+.crow .ce{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);min-width:42px;text-align:right}
+
+.cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.cardgrid{grid-template-columns:1fr}}
+.gcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--flame);
+  border-radius:3px;padding:13px 15px}
+.gcard.teal{border-left-color:var(--teal)}
+.gcard.gold{border-left-color:var(--gold)}
+.gcard .gdate{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft)}
+.gcard .gmatch{font-family:'Fraunces',serif;font-weight:600;font-size:19px;margin:4px 0 8px;line-height:1.1}
+.gcard .gline{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--line)}
+.gcard .gline:last-child{border-bottom:none}
+.gcard .gline b{color:var(--ink);font-weight:700}
+.gcard .gtag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;font-weight:700;color:var(--flame);margin-bottom:2px}
+.gcard.teal .gtag{color:var(--teal)}
+.gcard.gold .gtag{color:var(--gold)}
+
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.controls select{font-family:'JetBrains Mono',monospace;font-size:12px;padding:7px 10px;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:3px;cursor:pointer}
+.controls select:focus-visible{outline:2px solid var(--flame)}
+.controls .lab{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft)}
+.sched{display:flex;flex-direction:column;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.daygroup{background:var(--paper2)}
+.dayhdr{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;font-weight:700;color:var(--ink-soft);padding:8px 14px;background:var(--paper2)}
+.srow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+  padding:10px 14px;background:var(--card)}
+.srow .teams{font-family:'Fraunces',serif;font-size:15px;font-weight:500;min-width:0}
+.srow .teams .win{font-weight:600;color:var(--ink)}
+.srow .teams .lose{color:var(--ink-soft)}
+.srow .teams .at{color:var(--ink-soft);font-family:'JetBrains Mono',monospace;font-size:11px;margin:0 4px}
+.srow .nums{display:flex;gap:10px;font-family:'JetBrains Mono',monospace;font-size:11px;
+  text-align:right;white-space:nowrap}
+.srow .nums .b{color:var(--ink);font-weight:700}
+.srow .nums .s{color:var(--ink-soft);font-size:9px;letter-spacing:.1em;text-transform:uppercase;display:block}
+.wpbar{height:4px;background:var(--paper2);border-radius:2px;overflow:hidden;margin-top:5px;grid-column:1/-1}
+.wpbar .f{height:100%;background:var(--flame);border-radius:2px}
+
+.footnote{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-soft);line-height:1.7}
+.footnote b{color:var(--ink)}
+.tabs{display:flex;gap:0;margin-bottom:0;border-bottom:1px solid var(--line)}
+.tab{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  padding:9px 14px;cursor:pointer;border:none;background:none;color:var(--ink-soft);font-weight:700;
+  border-bottom:2px solid transparent}
+.tab.active{color:var(--flame);border-bottom-color:var(--flame)}
+.tab:focus-visible{outline:2px solid var(--flame);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">&#9680; THEME</button>
+    <div class="eyebrow"><span>HefML Analytics</span><span id="modelNote"></span></div>
+    <h1 class="title">The <span class="wnba">W</span> Almanac</h1>
+    <div class="subtitle">A model-built almanac of the WNBA season &mdash; every remaining game, projected.</div>
+    <div class="dateline">
+      <span id="dl-season"></span><span id="dl-range"></span><span id="dl-games"></span><span>Opponent-adjusted &middot; Calibrated</span>
+    </div>
+  </header>
+
+  <div class="strip" id="strip"></div>
+
+  <section class="section">
+    <div class="shead"><span class="kicker">01</span><h2>Power Ladder</h2>
+      <span class="meta">By projected wins<br>adj. efficiency margin</span></div>
+    <p class="lede" id="powerLede"></p>
+    <div class="ladder" id="ladder"></div>
+  </section>
+
+  <section class="section">
+    <div class="shead"><span class="kicker">02</span><h2>Projected Standings</h2>
+      <span class="meta">Top 8 reach<br>the playoffs</span></div>
+    <p class="lede">Expected records sum each team's game-by-game win probability across the remaining schedule. The <b style="color:var(--flame)">orange line</b> marks the playoff cut in each conference.</p>
+    <div class="confgrid" id="confgrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="shead"><span class="kicker">03</span><h2>Games to Circle</h2>
+      <span class="meta">Pick'em thrillers,<br>mismatches &amp; track meets</span></div>
+    <div class="tabs" id="marqueeTabs">
+      <button class="tab active" data-mq="close">Coin Flips</button>
+      <button class="tab" data-mq="blow">Mismatches</button>
+      <button class="tab" data-mq="over">Track Meets</button>
+    </div>
+    <div class="cardgrid" id="marquee" style="margin-top:18px"></div>
+  </section>
+
+  <section class="section">
+    <div class="shead"><span class="kicker">04</span><h2>The Full Slate</h2>
+      <span class="meta" id="schedMeta"></span></div>
+    <div class="controls">
+      <span class="lab">Filter</span>
+      <select id="teamFilter"><option value="">All teams</option></select>
+      <select id="monthFilter"><option value="">All months</option></select>
+    </div>
+    <div class="sched" id="sched"></div>
+  </section>
+
+  <div class="footnote" id="footnote"></div>
+</div>
+
+<script>
+const DATA = {"teams":[{"team":"Minnesota Lynx","abbr":"MIN","conf":"West","wins":18.9,"losses":5.1,"games":24,"adj_em":8.8,"adj_off":108.7,"adj_def":99.9,"pyth":0.704,"pace":82.7,"rank":1,"playoff":true,"tier":"Title contender"},{"team":"Golden State Valkyries","abbr":"GSV","conf":"West","wins":17.2,"losses":5.8,"games":23,"adj_em":6,"adj_off":105.5,"adj_def":99.4,"pyth":0.646,"pace":78.4,"rank":2,"playoff":true,"tier":"Title contender"},{"team":"Las Vegas Aces","abbr":"LV","conf":"West","wins":16.6,"losses":6.4,"games":23,"adj_em":3,"adj_off":108.9,"adj_def":105.8,"pyth":0.572,"pace":82.7,"rank":3,"playoff":true,"tier":"Title contender"},{"team":"New York Liberty","abbr":"NY","conf":"East","wins":14.9,"losses":8.1,"games":23,"adj_em":3.7,"adj_off":108.7,"adj_def":105,"pyth":0.588,"pace":81.1,"rank":4,"playoff":true,"tier":"Playoff lock"},{"team":"Atlanta Dream","abbr":"ATL","conf":"East","wins":14.2,"losses":8.8,"games":23,"adj_em":3.6,"adj_off":106.4,"adj_def":102.8,"pyth":0.586,"pace":82.5,"rank":5,"playoff":true,"tier":"Playoff lock"},{"team":"Indiana Fever","abbr":"IND","conf":"East","wins":14,"losses":10,"games":24,"adj_em":4,"adj_off":109.2,"adj_def":105.2,"pyth":0.594,"pace":85.7,"rank":6,"playoff":true,"tier":"Playoff lock"},{"team":"Dallas Wings","abbr":"DAL","conf":"West","wins":13.6,"losses":9.4,"games":23,"adj_em":3.2,"adj_off":107.1,"adj_def":103.9,"pyth":0.578,"pace":82,"rank":7,"playoff":true,"tier":"Playoff lock"},{"team":"Phoenix Mercury","abbr":"PHX","conf":"West","wins":12.2,"losses":10.8,"games":23,"adj_em":-0.5,"adj_off":104.2,"adj_def":104.7,"pyth":0.487,"pace":81.2,"rank":8,"playoff":true,"tier":"In the hunt"},{"team":"Chicago Sky","abbr":"CHI","conf":"East","wins":9.8,"losses":14.2,"games":24,"adj_em":-2.7,"adj_off":103.3,"adj_def":106,"pyth":0.435,"pace":84.6,"rank":9,"playoff":false,"tier":"Play-in bubble"},{"team":"Toronto Tempo","abbr":"TOR","conf":"East","wins":9.4,"losses":14.6,"games":24,"adj_em":-3.6,"adj_off":106.9,"adj_def":110.5,"pyth":0.416,"pace":83.7,"rank":10,"playoff":false,"tier":"Play-in bubble"},{"team":"Los Angeles Sparks","abbr":"LA","conf":"West","wins":9.3,"losses":16.7,"games":26,"adj_em":-5.1,"adj_off":104.8,"adj_def":109.9,"pyth":0.38,"pace":83.7,"rank":11,"playoff":false,"tier":"Play-in bubble"},{"team":"Washington Mystics","abbr":"WAS","conf":"East","wins":9.3,"losses":15.7,"games":25,"adj_em":-2.5,"adj_off":99.5,"adj_def":102,"pyth":0.437,"pace":84,"rank":12,"playoff":false,"tier":"Play-in bubble"},{"team":"Seattle Storm","abbr":"SEA","conf":"West","wins":6.7,"losses":15.3,"games":22,"adj_em":-6.2,"adj_off":99.9,"adj_def":106.1,"pyth":0.351,"pace":81.3,"rank":13,"playoff":false,"tier":"Rebuilding"},{"team":"Connecticut Sun","abbr":"CONN","conf":"East","wins":5.7,"losses":18.3,"games":24,"adj_em":-6.1,"adj_off":98.5,"adj_def":104.6,"pyth":0.351,"pace":82.1,"rank":14,"playoff":false,"tier":"Rebuilding"},{"team":"Portland Fire","abbr":"POR","conf":"West","wins":5.3,"losses":17.7,"games":23,"adj_em":-7.5,"adj_off":101.8,"adj_def":109.3,"pyth":0.326,"pace":83,"rank":15,"playoff":false,"tier":"Rebuilding"}],"games":[{"date":"2026-07-06","home":"Washington Mystics","away":"Golden State Valkyries","hab":"WAS","aab":"GSV","sp":-5.8,"mp":0.303,"tot":164.1,"tot_lo":139,"tot_hi":193,"winner":"Golden State Valkyries","wp":0.697},{"date":"2026-07-07","home":"Los Angeles Sparks","away":"Seattle Storm","hab":"LA","aab":"SEA","sp":6,"mp":0.615,"tot":181.2,"tot_lo":148,"tot_hi":218,"winner":"Los Angeles Sparks","wp":0.615},{"date":"2026-07-07","home":"Minnesota Lynx","away":"Connecticut Sun","hab":"MIN","aab":"CONN","sp":17.7,"mp":0.942,"tot":168.6,"tot_lo":149,"tot_hi":187,"winner":"Minnesota Lynx","wp":0.942},{"date":"2026-07-08","home":"Connecticut Sun","away":"Minnesota Lynx","hab":"CONN","aab":"MIN","sp":-12.5,"mp":0.026,"tot":168.4,"tot_lo":147,"tot_hi":189,"winner":"Minnesota Lynx","wp":0.974},{"date":"2026-07-08","home":"New York Liberty","away":"Dallas Wings","hab":"NY","aab":"DAL","sp":5.5,"mp":0.664,"tot":168.1,"tot_lo":137,"tot_hi":196,"winner":"New York Liberty","wp":0.664},{"date":"2026-07-08","home":"Phoenix Mercury","away":"Chicago Sky","hab":"PHX","aab":"CHI","sp":8.6,"mp":0.664,"tot":170,"tot_lo":146,"tot_hi":196,"winner":"Phoenix Mercury","wp":0.664},{"date":"2026-07-08","home":"Toronto Tempo","away":"Golden State Valkyries","hab":"TOR","aab":"GSV","sp":-5.4,"mp":0.313,"tot":169.2,"tot_lo":140,"tot_hi":200,"winner":"Golden State Valkyries","wp":0.687},{"date":"2026-07-09","home":"Los Angeles Sparks","away":"Indiana Fever","hab":"LA","aab":"IND","sp":-4.4,"mp":0.303,"tot":194.7,"tot_lo":155,"tot_hi":222,"winner":"Indiana Fever","wp":0.697},{"date":"2026-07-10","home":"Atlanta Dream","away":"Seattle Storm","hab":"ATL","aab":"SEA","sp":11.2,"mp":0.819,"tot":163.9,"tot_lo":137,"tot_hi":186,"winner":"Atlanta Dream","wp":0.819},{"date":"2026-07-10","home":"Connecticut Sun","away":"Golden State Valkyries","hab":"CONN","aab":"GSV","sp":-10.5,"mp":0,"tot":164.4,"tot_lo":145,"tot_hi":188,"winner":"Golden State Valkyries","wp":1},{"date":"2026-07-10","home":"Phoenix Mercury","away":"Indiana Fever","hab":"PHX","aab":"IND","sp":-2.2,"mp":0.453,"tot":177.8,"tot_lo":149,"tot_hi":203,"winner":"Indiana Fever","wp":0.547},{"date":"2026-07-10","home":"Portland Fire","away":"Las Vegas Aces","hab":"POR","aab":"LV","sp":-6.8,"mp":0.026,"tot":195.1,"tot_lo":158,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.974},{"date":"2026-07-10","home":"Toronto Tempo","away":"Dallas Wings","hab":"TOR","aab":"DAL","sp":-1.4,"mp":0.453,"tot":192.1,"tot_lo":156,"tot_hi":222,"winner":"Dallas Wings","wp":0.547},{"date":"2026-07-11","home":"Atlanta Dream","away":"Portland Fire","hab":"ATL","aab":"POR","sp":10.1,"mp":0.842,"tot":190,"tot_lo":155,"tot_hi":222,"winner":"Atlanta Dream","wp":0.842},{"date":"2026-07-11","home":"Las Vegas Aces","away":"Phoenix Mercury","hab":"LV","aab":"PHX","sp":8,"mp":0.688,"tot":167.1,"tot_lo":137,"tot_hi":196,"winner":"Las Vegas Aces","wp":0.688},{"date":"2026-07-11","home":"Los Angeles Sparks","away":"Chicago Sky","hab":"LA","aab":"CHI","sp":6.5,"mp":0.556,"tot":190.9,"tot_lo":158,"tot_hi":222,"winner":"Los Angeles Sparks","wp":0.556},{"date":"2026-07-11","home":"Minnesota Lynx","away":"New York Liberty","hab":"MIN","aab":"NY","sp":5.7,"mp":0.733,"tot":160,"tot_lo":122,"tot_hi":192,"winner":"Minnesota Lynx","wp":0.733},{"date":"2026-07-12","home":"Dallas Wings","away":"Chicago Sky","hab":"DAL","aab":"CHI","sp":10.6,"mp":0.688,"tot":184.7,"tot_lo":154,"tot_hi":222,"winner":"Dallas Wings","wp":0.688},{"date":"2026-07-12","home":"Toronto Tempo","away":"New York Liberty","hab":"TOR","aab":"NY","sp":-4.3,"mp":0.313,"tot":182.4,"tot_lo":152,"tot_hi":222,"winner":"New York Liberty","wp":0.687},{"date":"2026-07-12","home":"Washington Mystics","away":"Seattle Storm","hab":"WAS","aab":"SEA","sp":5.7,"mp":0.613,"tot":165.7,"tot_lo":137,"tot_hi":196,"winner":"Washington Mystics","wp":0.613},{"date":"2026-07-13","home":"Atlanta Dream","away":"Los Angeles Sparks","hab":"ATL","aab":"LA","sp":7.8,"mp":0.726,"tot":177.3,"tot_lo":150,"tot_hi":205,"winner":"Atlanta Dream","wp":0.726},{"date":"2026-07-13","home":"Las Vegas Aces","away":"Indiana Fever","hab":"LV","aab":"IND","sp":3.2,"mp":0.647,"tot":160,"tot_lo":142,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.647},{"date":"2026-07-14","home":"Connecticut Sun","away":"Portland Fire","hab":"CONN","aab":"POR","sp":-0.5,"mp":0.613,"tot":180.5,"tot_lo":147,"tot_hi":222,"winner":"Connecticut Sun","wp":0.613},{"date":"2026-07-14","home":"Minnesota Lynx","away":"Phoenix Mercury","hab":"MIN","aab":"PHX","sp":10.7,"mp":0.919,"tot":163.8,"tot_lo":136,"tot_hi":196,"winner":"Minnesota Lynx","wp":0.919},{"date":"2026-07-14","home":"Toronto Tempo","away":"Washington Mystics","hab":"TOR","aab":"WAS","sp":3,"mp":0.647,"tot":191.2,"tot_lo":158,"tot_hi":222,"winner":"Toronto Tempo","wp":0.647},{"date":"2026-07-15","home":"Chicago Sky","away":"Seattle Storm","hab":"CHI","aab":"SEA","sp":2.1,"mp":0.615,"tot":173.3,"tot_lo":149,"tot_hi":197,"winner":"Chicago Sky","wp":0.615},{"date":"2026-07-15","home":"Minnesota Lynx","away":"Los Angeles Sparks","hab":"MIN","aab":"LA","sp":12.8,"mp":0.919,"tot":160,"tot_lo":146,"tot_hi":205,"winner":"Minnesota Lynx","wp":0.919},{"date":"2026-07-16","home":"Indiana Fever","away":"Golden State Valkyries","hab":"IND","aab":"GSV","sp":1.5,"mp":0.556,"tot":170.7,"tot_lo":139,"tot_hi":205,"winner":"Indiana Fever","wp":0.556},{"date":"2026-07-16","home":"Washington Mystics","away":"Portland Fire","hab":"WAS","aab":"POR","sp":3.9,"mp":0.664,"tot":190.5,"tot_lo":152,"tot_hi":222,"winner":"Washington Mystics","wp":0.664},{"date":"2026-07-17","home":"Chicago Sky","away":"Los Angeles Sparks","hab":"CHI","aab":"LA","sp":2.5,"mp":0.615,"tot":194.2,"tot_lo":158,"tot_hi":222,"winner":"Chicago Sky","wp":0.615},{"date":"2026-07-17","home":"Dallas Wings","away":"New York Liberty","hab":"DAL","aab":"NY","sp":-0.3,"mp":0.453,"tot":169.6,"tot_lo":137,"tot_hi":196,"winner":"New York Liberty","wp":0.547},{"date":"2026-07-17","home":"Indiana Fever","away":"Seattle Storm","hab":"IND","aab":"SEA","sp":10,"mp":0.819,"tot":180.3,"tot_lo":154,"tot_hi":203,"winner":"Indiana Fever","wp":0.819},{"date":"2026-07-17","home":"Toronto Tempo","away":"Atlanta Dream","hab":"TOR","aab":"ATL","sp":-2.5,"mp":0.372,"tot":189.7,"tot_lo":157,"tot_hi":222,"winner":"Atlanta Dream","wp":0.628},{"date":"2026-07-18","home":"Phoenix Mercury","away":"Connecticut Sun","hab":"PHX","aab":"CONN","sp":9.7,"mp":0.688,"tot":160,"tot_lo":147,"tot_hi":196,"winner":"Phoenix Mercury","wp":0.688},{"date":"2026-07-19","home":"Atlanta Dream","away":"Chicago Sky","hab":"ATL","aab":"CHI","sp":11.7,"mp":0.688,"tot":170.6,"tot_lo":146,"tot_hi":196,"winner":"Atlanta Dream","wp":0.688},{"date":"2026-07-19","home":"Dallas Wings","away":"Los Angeles Sparks","hab":"DAL","aab":"LA","sp":6.7,"mp":0.733,"tot":194.5,"tot_lo":158,"tot_hi":222,"winner":"Dallas Wings","wp":0.733},{"date":"2026-07-19","home":"Golden State Valkyries","away":"Washington Mystics","hab":"GSV","aab":"WAS","sp":8.3,"mp":0.917,"tot":167.7,"tot_lo":146,"tot_hi":192,"winner":"Golden State Valkyries","wp":0.917},{"date":"2026-07-19","home":"Indiana Fever","away":"New York Liberty","hab":"IND","aab":"NY","sp":2.5,"mp":0.579,"tot":174.2,"tot_lo":137,"tot_hi":203,"winner":"Indiana Fever","wp":0.579},{"date":"2026-07-19","home":"Minnesota Lynx","away":"Portland Fire","hab":"MIN","aab":"POR","sp":3.3,"mp":0.942,"tot":188.1,"tot_lo":149,"tot_hi":222,"winner":"Minnesota Lynx","wp":0.942},{"date":"2026-07-19","home":"Phoenix Mercury","away":"Connecticut Sun","hab":"PHX","aab":"CONN","sp":9.7,"mp":0.726,"tot":160,"tot_lo":146,"tot_hi":196,"winner":"Phoenix Mercury","wp":0.726},{"date":"2026-07-21","home":"Golden State Valkyries","away":"Washington Mystics","hab":"GSV","aab":"WAS","sp":8.3,"mp":0.917,"tot":167.7,"tot_lo":146,"tot_hi":192,"winner":"Golden State Valkyries","wp":0.917},{"date":"2026-07-21","home":"Seattle Storm","away":"Minnesota Lynx","hab":"SEA","aab":"MIN","sp":-11,"mp":0.303,"tot":169.9,"tot_lo":140,"tot_hi":194,"winner":"Minnesota Lynx","wp":0.697},{"date":"2026-07-21","home":"Toronto Tempo","away":"Las Vegas Aces","hab":"TOR","aab":"LV","sp":-4.9,"mp":0.303,"tot":190.9,"tot_lo":152,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.697},{"date":"2026-07-22","home":"Los Angeles Sparks","away":"Phoenix Mercury","hab":"LA","aab":"PHX","sp":0.5,"mp":0.453,"tot":160,"tot_lo":152,"tot_hi":196,"winner":"Phoenix Mercury","wp":0.547},{"date":"2026-07-22","home":"New York Liberty","away":"Chicago Sky","hab":"NY","aab":"CHI","sp":13.6,"mp":0.773,"tot":169.5,"tot_lo":137,"tot_hi":196,"winner":"New York Liberty","wp":0.773},{"date":"2026-07-22","home":"Seattle Storm","away":"Minnesota Lynx","hab":"SEA","aab":"MIN","sp":-11,"mp":0.303,"tot":171.3,"tot_lo":147,"tot_hi":202,"winner":"Minnesota Lynx","wp":0.697},{"date":"2026-07-22","home":"Washington Mystics","away":"Las Vegas Aces","hab":"WAS","aab":"LV","sp":-4,"mp":0.303,"tot":187.9,"tot_lo":152,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.697},{"date":"2026-07-23","home":"Indiana Fever","away":"Connecticut Sun","hab":"IND","aab":"CONN","sp":14.5,"mp":0.819,"tot":170.1,"tot_lo":154,"tot_hi":194,"winner":"Indiana Fever","wp":0.819},{"date":"2026-07-23","home":"Portland Fire","away":"Dallas Wings","hab":"POR","aab":"DAL","sp":-3.4,"mp":0.303,"tot":195.7,"tot_lo":158,"tot_hi":222,"winner":"Dallas Wings","wp":0.697},{"date":"2026-07-28","home":"Washington Mystics","away":"Connecticut Sun","hab":"WAS","aab":"CONN","sp":7.2,"mp":0.664,"tot":166.6,"tot_lo":142,"tot_hi":196,"winner":"Washington Mystics","wp":0.664},{"date":"2026-07-29","home":"Las Vegas Aces","away":"Portland Fire","hab":"LV","aab":"POR","sp":12,"mp":1,"tot":192.7,"tot_lo":158,"tot_hi":222,"winner":"Las Vegas Aces","wp":1},{"date":"2026-07-29","home":"Los Angeles Sparks","away":"New York Liberty","hab":"LA","aab":"NY","sp":-4.4,"mp":0.098,"tot":180.2,"tot_lo":152,"tot_hi":206,"winner":"New York Liberty","wp":0.902},{"date":"2026-07-29","home":"Minnesota Lynx","away":"Toronto Tempo","hab":"MIN","aab":"TOR","sp":12.7,"mp":0.919,"tot":187.1,"tot_lo":143,"tot_hi":222,"winner":"Minnesota Lynx","wp":0.919},{"date":"2026-07-29","home":"Seattle Storm","away":"Indiana Fever","hab":"SEA","aab":"IND","sp":-7.8,"mp":0.303,"tot":180.3,"tot_lo":152,"tot_hi":203,"winner":"Indiana Fever","wp":0.697},{"date":"2026-07-30","home":"Dallas Wings","away":"Atlanta Dream","hab":"DAL","aab":"ATL","sp":1.6,"mp":0.613,"tot":160,"tot_lo":133,"tot_hi":196,"winner":"Dallas Wings","wp":0.613},{"date":"2026-07-30","home":"Phoenix Mercury","away":"Golden State Valkyries","hab":"PHX","aab":"GSV","sp":-3.4,"mp":0.313,"tot":154.8,"tot_lo":135,"tot_hi":179,"winner":"Golden State Valkyries","wp":0.687},{"date":"2026-07-30","home":"Toronto Tempo","away":"Minnesota Lynx","hab":"TOR","aab":"MIN","sp":-7.5,"mp":0.303,"tot":184.9,"tot_lo":146,"tot_hi":222,"winner":"Minnesota Lynx","wp":0.697},{"date":"2026-07-31","home":"Atlanta Dream","away":"Seattle Storm","hab":"ATL","aab":"SEA","sp":11.2,"mp":0.773,"tot":169.7,"tot_lo":145,"tot_hi":192,"winner":"Atlanta Dream","wp":0.773},{"date":"2026-07-31","home":"Chicago Sky","away":"Connecticut Sun","hab":"CHI","aab":"CONN","sp":3.6,"mp":0.664,"tot":171.7,"tot_lo":144,"tot_hi":197,"winner":"Chicago Sky","wp":0.664},{"date":"2026-07-31","home":"Las Vegas Aces","away":"New York Liberty","hab":"LV","aab":"NY","sp":3.1,"mp":0.647,"tot":166.1,"tot_lo":133,"tot_hi":196,"winner":"Las Vegas Aces","wp":0.647},{"date":"2026-07-31","home":"Washington Mystics","away":"Dallas Wings","hab":"WAS","aab":"DAL","sp":-1.9,"mp":0.313,"tot":186.1,"tot_lo":147,"tot_hi":222,"winner":"Dallas Wings","wp":0.687},{"date":"2026-08-01","home":"Chicago Sky","away":"Las Vegas Aces","hab":"CHI","aab":"LV","sp":-4.8,"mp":0.303,"tot":185.6,"tot_lo":146,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.697},{"date":"2026-08-01","home":"Phoenix Mercury","away":"New York Liberty","hab":"PHX","aab":"NY","sp":-2.3,"mp":0.372,"tot":170.6,"tot_lo":146,"tot_hi":200,"winner":"New York Liberty","wp":0.628},{"date":"2026-08-01","home":"Portland Fire","away":"Indiana Fever","hab":"POR","aab":"IND","sp":-6.2,"mp":0.303,"tot":196.5,"tot_lo":158,"tot_hi":222,"winner":"Indiana Fever","wp":0.697},{"date":"2026-08-02","home":"Dallas Wings","away":"Connecticut Sun","hab":"DAL","aab":"CONN","sp":6.6,"mp":0.819,"tot":160,"tot_lo":152,"tot_hi":196,"winner":"Dallas Wings","wp":0.819},{"date":"2026-08-02","home":"Minnesota Lynx","away":"Indiana Fever","hab":"MIN","aab":"IND","sp":4,"mp":0.726,"tot":175.9,"tot_lo":140,"tot_hi":203,"winner":"Minnesota Lynx","wp":0.726},{"date":"2026-08-02","home":"Portland Fire","away":"Los Angeles Sparks","hab":"POR","aab":"LA","sp":-1.4,"mp":0.372,"tot":194,"tot_lo":158,"tot_hi":222,"winner":"Los Angeles Sparks","wp":0.628},{"date":"2026-08-03","home":"Atlanta Dream","away":"Las Vegas Aces","hab":"ATL","aab":"LV","sp":0.2,"mp":0.372,"tot":172.2,"tot_lo":135,"tot_hi":205,"winner":"Las Vegas Aces","wp":0.628},{"date":"2026-08-03","home":"Golden State Valkyries","away":"Toronto Tempo","hab":"GSV","aab":"TOR","sp":10.6,"mp":0.733,"tot":171.9,"tot_lo":139,"tot_hi":203,"winner":"Golden State Valkyries","wp":0.733},{"date":"2026-08-03","home":"New York Liberty","away":"Seattle Storm","hab":"NY","aab":"SEA","sp":13.1,"mp":0.919,"tot":175.1,"tot_lo":152,"tot_hi":205,"winner":"New York Liberty","wp":0.919},{"date":"2026-08-04","home":"Chicago Sky","away":"Phoenix Mercury","hab":"CHI","aab":"PHX","sp":-3.4,"mp":0.453,"tot":171.7,"tot_lo":154,"tot_hi":196,"winner":"Phoenix Mercury","wp":0.547},{"date":"2026-08-05","home":"Atlanta Dream","away":"Phoenix Mercury","hab":"ATL","aab":"PHX","sp":5.6,"mp":0.647,"tot":160,"tot_lo":145,"tot_hi":196,"winner":"Atlanta Dream","wp":0.647},{"date":"2026-08-05","home":"Golden State Valkyries","away":"Toronto Tempo","hab":"GSV","aab":"TOR","sp":10.6,"mp":0.733,"tot":171.9,"tot_lo":139,"tot_hi":203,"winner":"Golden State Valkyries","wp":0.733},{"date":"2026-08-05","home":"New York Liberty","away":"Seattle Storm","hab":"NY","aab":"SEA","sp":13.1,"mp":0.942,"tot":172.1,"tot_lo":152,"tot_hi":200,"winner":"New York Liberty","wp":0.942},{"date":"2026-08-05","home":"Washington Mystics","away":"Dallas Wings","hab":"WAS","aab":"DAL","sp":-1.9,"mp":0.313,"tot":186,"tot_lo":146,"tot_hi":222,"winner":"Dallas Wings","wp":0.687},{"date":"2026-08-06","home":"Chicago Sky","away":"Los Angeles Sparks","hab":"CHI","aab":"LA","sp":1.9,"mp":0.615,"tot":193.5,"tot_lo":158,"tot_hi":222,"winner":"Chicago Sky","wp":0.615},{"date":"2026-08-06","home":"Indiana Fever","away":"Las Vegas Aces","hab":"IND","aab":"LV","sp":2,"mp":0.556,"tot":183.7,"tot_lo":142,"tot_hi":222,"winner":"Indiana Fever","wp":0.556},{"date":"2026-08-07","home":"Connecticut Sun","away":"Phoenix Mercury","hab":"CONN","aab":"PHX","sp":-4.5,"mp":0.313,"tot":160,"tot_lo":143,"tot_hi":196,"winner":"Phoenix Mercury","wp":0.687},{"date":"2026-08-07","home":"Minnesota Lynx","away":"Los Angeles Sparks","hab":"MIN","aab":"LA","sp":12.8,"mp":0.942,"tot":174.1,"tot_lo":137,"tot_hi":203,"winner":"Minnesota Lynx","wp":0.942},{"date":"2026-08-07","home":"Portland Fire","away":"Toronto Tempo","hab":"POR","aab":"TOR","sp":0.6,"mp":0.372,"tot":197.4,"tot_lo":158,"tot_hi":222,"winner":"Toronto Tempo","wp":0.628},{"date":"2026-08-07","home":"Washington Mystics","away":"Atlanta Dream","hab":"WAS","aab":"ATL","sp":-6.4,"mp":0.313,"tot":169.9,"tot_lo":139,"tot_hi":198,"winner":"Atlanta Dream","wp":0.687},{"date":"2026-08-08","home":"Chicago Sky","away":"Indiana Fever","hab":"CHI","aab":"IND","sp":-8.3,"mp":0.303,"tot":189.6,"tot_lo":152,"tot_hi":222,"winner":"Indiana Fever","wp":0.697},{"date":"2026-08-08","home":"Dallas Wings","away":"Golden State Valkyries","hab":"DAL","aab":"GSV","sp":-1.4,"mp":0.372,"tot":166.4,"tot_lo":141,"tot_hi":192,"winner":"Golden State Valkyries","wp":0.628},{"date":"2026-08-08","home":"Minnesota Lynx","away":"Las Vegas Aces","hab":"MIN","aab":"LV","sp":5.2,"mp":0.688,"tot":160,"tot_lo":133,"tot_hi":203,"winner":"Minnesota Lynx","wp":0.688},{"date":"2026-08-09","home":"Los Angeles Sparks","away":"Golden State Valkyries","hab":"LA","aab":"GSV","sp":-5.5,"mp":0.303,"tot":169.5,"tot_lo":147,"tot_hi":202,"winner":"Golden State Valkyries","wp":0.697},{"date":"2026-08-09","home":"Minnesota Lynx","away":"Dallas Wings","hab":"MIN","aab":"DAL","sp":8.7,"mp":0.773,"tot":172.6,"tot_lo":140,"tot_hi":194,"winner":"Minnesota Lynx","wp":0.773},{"date":"2026-08-09","home":"New York Liberty","away":"Las Vegas Aces","hab":"NY","aab":"LV","sp":2.1,"mp":0.556,"tot":166.5,"tot_lo":135,"tot_hi":203,"winner":"New York Liberty","wp":0.556},{"date":"2026-08-09","home":"Portland Fire","away":"Seattle Storm","hab":"POR","aab":"SEA","sp":4.2,"mp":0.556,"tot":196.8,"tot_lo":158,"tot_hi":222,"winner":"Portland Fire","wp":0.556},{"date":"2026-08-09","home":"Washington Mystics","away":"Phoenix Mercury","hab":"WAS","aab":"PHX","sp":0.1,"mp":0.372,"tot":172,"tot_lo":144,"tot_hi":197,"winner":"Phoenix Mercury","wp":0.628},{"date":"2026-08-11","home":"Atlanta Dream","away":"Toronto Tempo","hab":"ATL","aab":"TOR","sp":7.7,"mp":0.688,"tot":192.3,"tot_lo":156,"tot_hi":222,"winner":"Atlanta Dream","wp":0.688},{"date":"2026-08-11","home":"Indiana Fever","away":"New York Liberty","hab":"IND","aab":"NY","sp":2.5,"mp":0.579,"tot":174.5,"tot_lo":139,"tot_hi":203,"winner":"Indiana Fever","wp":0.579},{"date":"2026-08-11","home":"Seattle Storm","away":"Chicago Sky","hab":"SEA","aab":"CHI","sp":3.1,"mp":0.556,"tot":172.3,"tot_lo":143,"tot_hi":197,"winner":"Seattle Storm","wp":0.556},{"date":"2026-08-12","home":"Las Vegas Aces","away":"Washington Mystics","hab":"LV","aab":"WAS","sp":10.5,"mp":0.919,"tot":185.5,"tot_lo":157,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.919},{"date":"2026-08-12","home":"Los Angeles Sparks","away":"Phoenix Mercury","hab":"LA","aab":"PHX","sp":0.5,"mp":0.453,"tot":160,"tot_lo":151,"tot_hi":196,"winner":"Phoenix Mercury","wp":0.547},{"date":"2026-08-13","home":"Connecticut Sun","away":"Atlanta Dream","hab":"CONN","aab":"ATL","sp":-7.5,"mp":0.303,"tot":160,"tot_lo":145,"tot_hi":201,"winner":"Atlanta Dream","wp":0.697},{"date":"2026-08-13","home":"Dallas Wings","away":"Toronto Tempo","hab":"DAL","aab":"TOR","sp":6.6,"mp":0.664,"tot":194.6,"tot_lo":155,"tot_hi":222,"winner":"Dallas Wings","wp":0.664},{"date":"2026-08-13","home":"Golden State Valkyries","away":"Chicago Sky","hab":"GSV","aab":"CHI","sp":14.6,"mp":0.917,"tot":165.4,"tot_lo":141,"tot_hi":196,"winner":"Golden State Valkyries","wp":0.917},{"date":"2026-08-13","home":"Portland Fire","away":"Minnesota Lynx","hab":"POR","aab":"MIN","sp":-9.4,"mp":0.184,"tot":187.1,"tot_lo":149,"tot_hi":222,"winner":"Minnesota Lynx","wp":0.816},{"date":"2026-08-14","home":"Indiana Fever","away":"Dallas Wings","hab":"IND","aab":"DAL","sp":5.4,"mp":0.647,"tot":188.2,"tot_lo":152,"tot_hi":222,"winner":"Indiana Fever","wp":0.647},{"date":"2026-08-14","home":"Las Vegas Aces","away":"Washington Mystics","hab":"LV","aab":"WAS","sp":10.5,"mp":0.919,"tot":185.7,"tot_lo":157,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.919},{"date":"2026-08-14","home":"New York Liberty","away":"Los Angeles Sparks","hab":"NY","aab":"LA","sp":9.6,"mp":0.942,"tot":180.1,"tot_lo":149,"tot_hi":206,"winner":"New York Liberty","wp":0.942},{"date":"2026-08-15","home":"Connecticut Sun","away":"New York Liberty","hab":"CONN","aab":"NY","sp":-9.4,"mp":0,"tot":171.9,"tot_lo":137,"tot_hi":196,"winner":"New York Liberty","wp":1},{"date":"2026-08-15","home":"Seattle Storm","away":"Portland Fire","hab":"SEA","aab":"POR","sp":1,"mp":0.623,"tot":197.1,"tot_lo":158,"tot_hi":222,"winner":"Seattle Storm","wp":0.623},{"date":"2026-08-15","home":"Washington Mystics","away":"Los Angeles Sparks","hab":"WAS","aab":"LA","sp":2.3,"mp":0.613,"tot":190.3,"tot_lo":152,"tot_hi":222,"winner":"Washington Mystics","wp":0.613},{"date":"2026-08-16","home":"Atlanta Dream","away":"Indiana Fever","hab":"ATL","aab":"IND","sp":0.8,"mp":0.579,"tot":176.1,"tot_lo":137,"tot_hi":205,"winner":"Atlanta Dream","wp":0.579},{"date":"2026-08-16","home":"Las Vegas Aces","away":"Minnesota Lynx","hab":"LV","aab":"MIN","sp":-0,"mp":0.372,"tot":169.1,"tot_lo":122,"tot_hi":194,"winner":"Minnesota Lynx","wp":0.628},{"date":"2026-08-16","home":"Phoenix Mercury","away":"Portland Fire","hab":"PHX","aab":"POR","sp":6.6,"mp":0.733,"tot":196.1,"tot_lo":158,"tot_hi":222,"winner":"Phoenix Mercury","wp":0.733},{"date":"2026-08-16","home":"Seattle Storm","away":"Chicago Sky","hab":"SEA","aab":"CHI","sp":3.1,"mp":0.556,"tot":172.9,"tot_lo":144,"tot_hi":200,"winner":"Seattle Storm","wp":0.556},{"date":"2026-08-18","home":"Connecticut Sun","away":"Los Angeles Sparks","hab":"CONN","aab":"LA","sp":-2.4,"mp":0.556,"tot":178.6,"tot_lo":154,"tot_hi":206,"winner":"Connecticut Sun","wp":0.556},{"date":"2026-08-18","home":"Golden State Valkyries","away":"Dallas Wings","hab":"GSV","aab":"DAL","sp":6.6,"mp":0.688,"tot":166.5,"tot_lo":141,"tot_hi":192,"winner":"Golden State Valkyries","wp":0.688},{"date":"2026-08-18","home":"Toronto Tempo","away":"Indiana Fever","hab":"TOR","aab":"IND","sp":-4.3,"mp":0.372,"tot":195.6,"tot_lo":155,"tot_hi":222,"winner":"Indiana Fever","wp":0.628},{"date":"2026-08-19","home":"Chicago Sky","away":"New York Liberty","hab":"CHI","aab":"NY","sp":-8.4,"mp":0.303,"tot":160,"tot_lo":147,"tot_hi":203,"winner":"New York Liberty","wp":0.697},{"date":"2026-08-19","home":"Las Vegas Aces","away":"Atlanta Dream","hab":"LV","aab":"ATL","sp":5,"mp":0.688,"tot":172.2,"tot_lo":140,"tot_hi":199,"winner":"Las Vegas Aces","wp":0.688},{"date":"2026-08-19","home":"Washington Mystics","away":"Toronto Tempo","hab":"WAS","aab":"TOR","sp":2.2,"mp":0.556,"tot":192.3,"tot_lo":155,"tot_hi":222,"winner":"Washington Mystics","wp":0.556},{"date":"2026-08-20","home":"Golden State Valkyries","away":"Minnesota Lynx","hab":"GSV","aab":"MIN","sp":0.5,"mp":0.372,"tot":167.3,"tot_lo":142,"tot_hi":192,"winner":"Minnesota Lynx","wp":0.628},{"date":"2026-08-21","home":"Chicago Sky","away":"Golden State Valkyries","hab":"CHI","aab":"GSV","sp":-9.4,"mp":0.303,"tot":165,"tot_lo":145,"tot_hi":194,"winner":"Golden State Valkyries","wp":0.697},{"date":"2026-08-21","home":"Dallas Wings","away":"Indiana Fever","hab":"DAL","aab":"IND","sp":-0.2,"mp":0.556,"tot":187.2,"tot_lo":149,"tot_hi":222,"winner":"Dallas Wings","wp":0.556},{"date":"2026-08-21","home":"Las Vegas Aces","away":"Connecticut Sun","hab":"LV","aab":"CONN","sp":15.1,"mp":0.942,"tot":172.2,"tot_lo":147,"tot_hi":199,"winner":"Las Vegas Aces","wp":0.942},{"date":"2026-08-21","home":"Los Angeles Sparks","away":"Atlanta Dream","hab":"LA","aab":"ATL","sp":-2.6,"mp":0.313,"tot":174.1,"tot_lo":148,"tot_hi":197,"winner":"Atlanta Dream","wp":0.687},{"date":"2026-08-21","home":"Washington Mystics","away":"Minnesota Lynx","hab":"WAS","aab":"MIN","sp":-7.9,"mp":0.098,"tot":173,"tot_lo":143,"tot_hi":203,"winner":"Minnesota Lynx","wp":0.902},{"date":"2026-08-22","home":"New York Liberty","away":"Indiana Fever","hab":"NY","aab":"IND","sp":2.7,"mp":0.613,"tot":175.4,"tot_lo":137,"tot_hi":203,"winner":"New York Liberty","wp":0.613},{"date":"2026-08-22","home":"Toronto Tempo","away":"Portland Fire","hab":"TOR","aab":"POR","sp":4.6,"mp":0.688,"tot":194.1,"tot_lo":158,"tot_hi":222,"winner":"Toronto Tempo","wp":0.688},{"date":"2026-08-23","home":"Chicago Sky","away":"Indiana Fever","hab":"CHI","aab":"IND","sp":-8.3,"mp":0.313,"tot":189.8,"tot_lo":154,"tot_hi":222,"winner":"Indiana Fever","wp":0.687},{"date":"2026-08-23","home":"Dallas Wings","away":"Seattle Storm","hab":"DAL","aab":"SEA","sp":10.2,"mp":0.733,"tot":160,"tot_lo":152,"tot_hi":196,"winner":"Dallas Wings","wp":0.733},{"date":"2026-08-23","home":"Los Angeles Sparks","away":"Connecticut Sun","hab":"LA","aab":"CONN","sp":7.6,"mp":0.623,"tot":177.6,"tot_lo":157,"tot_hi":199,"winner":"Los Angeles Sparks","wp":0.623},{"date":"2026-08-23","home":"Phoenix Mercury","away":"Atlanta Dream","hab":"PHX","aab":"ATL","sp":-0.4,"mp":0.556,"tot":160,"tot_lo":144,"tot_hi":198,"winner":"Phoenix Mercury","wp":0.556},{"date":"2026-08-23","home":"Portland Fire","away":"Washington Mystics","hab":"POR","aab":"WAS","sp":1.1,"mp":0.372,"tot":189.6,"tot_lo":155,"tot_hi":222,"winner":"Washington Mystics","wp":0.628},{"date":"2026-08-23","home":"Toronto Tempo","away":"Las Vegas Aces","hab":"TOR","aab":"LV","sp":-4.9,"mp":0.303,"tot":191.6,"tot_lo":154,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.697},{"date":"2026-08-25","home":"Connecticut Sun","away":"Chicago Sky","hab":"CONN","aab":"CHI","sp":1.6,"mp":0.453,"tot":172,"tot_lo":149,"tot_hi":199,"winner":"Chicago Sky","wp":0.547},{"date":"2026-08-25","home":"Los Angeles Sparks","away":"Atlanta Dream","hab":"LA","aab":"ATL","sp":-2.6,"mp":0.313,"tot":175,"tot_lo":149,"tot_hi":202,"winner":"Atlanta Dream","wp":0.687},{"date":"2026-08-25","home":"Minnesota Lynx","away":"Golden State Valkyries","hab":"MIN","aab":"GSV","sp":4.7,"mp":0.688,"tot":160,"tot_lo":142,"tot_hi":191,"winner":"Minnesota Lynx","wp":0.688},{"date":"2026-08-26","home":"Connecticut Sun","away":"Golden State Valkyries","hab":"CONN","aab":"GSV","sp":-10.5,"mp":0,"tot":164.8,"tot_lo":145,"tot_hi":188,"winner":"Golden State Valkyries","wp":1},{"date":"2026-08-26","home":"Dallas Wings","away":"Portland Fire","hab":"DAL","aab":"POR","sp":8.6,"mp":0.842,"tot":196.6,"tot_lo":158,"tot_hi":222,"winner":"Dallas Wings","wp":0.842},{"date":"2026-08-26","home":"Phoenix Mercury","away":"Washington Mystics","hab":"PHX","aab":"WAS","sp":5.1,"mp":0.688,"tot":172.1,"tot_lo":146,"tot_hi":200,"winner":"Phoenix Mercury","wp":0.688},{"date":"2026-08-27","home":"Seattle Storm","away":"Toronto Tempo","hab":"SEA","aab":"TOR","sp":-0.9,"mp":0.372,"tot":187.3,"tot_lo":154,"tot_hi":222,"winner":"Toronto Tempo","wp":0.628},{"date":"2026-08-28","home":"Atlanta Dream","away":"Portland Fire","hab":"ATL","aab":"POR","sp":10.4,"mp":0.917,"tot":189.4,"tot_lo":155,"tot_hi":222,"winner":"Atlanta Dream","wp":0.917},{"date":"2026-08-28","home":"Indiana Fever","away":"Connecticut Sun","hab":"IND","aab":"CONN","sp":14.5,"mp":0.842,"tot":169.8,"tot_lo":148,"tot_hi":194,"winner":"Indiana Fever","wp":0.842},{"date":"2026-08-28","home":"New York Liberty","away":"Golden State Valkyries","hab":"NY","aab":"GSV","sp":1.5,"mp":0.556,"tot":162.2,"tot_lo":135,"tot_hi":192,"winner":"New York Liberty","wp":0.556},{"date":"2026-08-28","home":"Phoenix Mercury","away":"Washington Mystics","hab":"PHX","aab":"WAS","sp":5.1,"mp":0.688,"tot":172.1,"tot_lo":146,"tot_hi":200,"winner":"Phoenix Mercury","wp":0.688},{"date":"2026-08-29","home":"Las Vegas Aces","away":"Toronto Tempo","hab":"LV","aab":"TOR","sp":10.1,"mp":0.773,"tot":191.7,"tot_lo":154,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.773},{"date":"2026-08-29","home":"Los Angeles Sparks","away":"Washington Mystics","hab":"LA","aab":"WAS","sp":2.9,"mp":0.579,"tot":187.3,"tot_lo":152,"tot_hi":222,"winner":"Los Angeles Sparks","wp":0.579},{"date":"2026-08-29","home":"New York Liberty","away":"Chicago Sky","hab":"NY","aab":"CHI","sp":13.6,"mp":0.773,"tot":173.8,"tot_lo":146,"tot_hi":203,"winner":"New York Liberty","wp":0.773},{"date":"2026-08-30","home":"Atlanta Dream","away":"Minnesota Lynx","hab":"ATL","aab":"MIN","sp":-2.4,"mp":0.313,"tot":174,"tot_lo":143,"tot_hi":198,"winner":"Minnesota Lynx","wp":0.687},{"date":"2026-08-30","home":"Phoenix Mercury","away":"Toronto Tempo","hab":"PHX","aab":"TOR","sp":4.6,"mp":0.613,"tot":182.8,"tot_lo":154,"tot_hi":211,"winner":"Phoenix Mercury","wp":0.613},{"date":"2026-08-30","home":"Portland Fire","away":"Golden State Valkyries","hab":"POR","aab":"GSV","sp":-7.4,"mp":0,"tot":172.1,"tot_lo":149,"tot_hi":197,"winner":"Golden State Valkyries","wp":1},{"date":"2026-08-30","home":"Seattle Storm","away":"Los Angeles Sparks","hab":"SEA","aab":"LA","sp":-1.2,"mp":0.579,"tot":183.2,"tot_lo":149,"tot_hi":222,"winner":"Seattle Storm","wp":0.579},{"date":"2026-08-31","home":"Dallas Wings","away":"Connecticut Sun","hab":"DAL","aab":"CONN","sp":6.6,"mp":0.819,"tot":160,"tot_lo":146,"tot_hi":200,"winner":"Dallas Wings","wp":0.819},{"date":"2026-09-17","home":"Atlanta Dream","away":"Connecticut Sun","hab":"ATL","aab":"CONN","sp":12.7,"mp":0.819,"tot":169.3,"tot_lo":147,"tot_hi":196,"winner":"Atlanta Dream","wp":0.819},{"date":"2026-09-18","home":"Chicago Sky","away":"Washington Mystics","hab":"CHI","aab":"WAS","sp":-1,"mp":0.623,"tot":175.7,"tot_lo":152,"tot_hi":199,"winner":"Chicago Sky","wp":0.623},{"date":"2026-09-18","home":"Dallas Wings","away":"Los Angeles Sparks","hab":"DAL","aab":"LA","sp":6.7,"mp":0.733,"tot":193.7,"tot_lo":158,"tot_hi":222,"winner":"Dallas Wings","wp":0.733},{"date":"2026-09-18","home":"Minnesota Lynx","away":"New York Liberty","hab":"MIN","aab":"NY","sp":5.7,"mp":0.733,"tot":160,"tot_lo":122,"tot_hi":191,"winner":"Minnesota Lynx","wp":0.733},{"date":"2026-09-18","home":"Portland Fire","away":"Phoenix Mercury","hab":"POR","aab":"PHX","sp":-1.4,"mp":0.303,"tot":160,"tot_lo":158,"tot_hi":222,"winner":"Phoenix Mercury","wp":0.697},{"date":"2026-09-18","home":"Seattle Storm","away":"Las Vegas Aces","hab":"SEA","aab":"LV","sp":-8.4,"mp":0.026,"tot":175.5,"tot_lo":152,"tot_hi":203,"winner":"Las Vegas Aces","wp":0.974},{"date":"2026-09-18","home":"Toronto Tempo","away":"Indiana Fever","hab":"TOR","aab":"IND","sp":-4.3,"mp":0.372,"tot":195.4,"tot_lo":156,"tot_hi":222,"winner":"Indiana Fever","wp":0.628},{"date":"2026-09-19","home":"Atlanta Dream","away":"Chicago Sky","hab":"ATL","aab":"CHI","sp":11.7,"mp":0.688,"tot":169.6,"tot_lo":146,"tot_hi":196,"winner":"Atlanta Dream","wp":0.688},{"date":"2026-09-19","home":"Dallas Wings","away":"Phoenix Mercury","hab":"DAL","aab":"PHX","sp":4.5,"mp":0.615,"tot":170.2,"tot_lo":147,"tot_hi":196,"winner":"Dallas Wings","wp":0.615},{"date":"2026-09-19","home":"Golden State Valkyries","away":"Portland Fire","hab":"GSV","aab":"POR","sp":12.6,"mp":1,"tot":172.8,"tot_lo":139,"tot_hi":200,"winner":"Golden State Valkyries","wp":1},{"date":"2026-09-20","home":"Connecticut Sun","away":"Minnesota Lynx","hab":"CONN","aab":"MIN","sp":-12.5,"mp":0.098,"tot":168.9,"tot_lo":147,"tot_hi":188,"winner":"Minnesota Lynx","wp":0.902},{"date":"2026-09-20","home":"Golden State Valkyries","away":"Seattle Storm","hab":"GSV","aab":"SEA","sp":14.1,"mp":0.919,"tot":164.8,"tot_lo":135,"tot_hi":192,"winner":"Golden State Valkyries","wp":0.919},{"date":"2026-09-20","home":"Indiana Fever","away":"Washington Mystics","hab":"IND","aab":"WAS","sp":9.9,"mp":0.819,"tot":188.2,"tot_lo":158,"tot_hi":222,"winner":"Indiana Fever","wp":0.819},{"date":"2026-09-20","home":"Los Angeles Sparks","away":"Portland Fire","hab":"LA","aab":"POR","sp":4.5,"mp":0.664,"tot":194.4,"tot_lo":158,"tot_hi":222,"winner":"Los Angeles Sparks","wp":0.664},{"date":"2026-09-20","home":"Toronto Tempo","away":"New York Liberty","hab":"TOR","aab":"NY","sp":-4.3,"mp":0.313,"tot":181.8,"tot_lo":149,"tot_hi":222,"winner":"New York Liberty","wp":0.687},{"date":"2026-09-21","home":"Las Vegas Aces","away":"Seattle Storm","hab":"LV","aab":"SEA","sp":13.6,"mp":0.944,"tot":174.3,"tot_lo":152,"tot_hi":197,"winner":"Las Vegas Aces","wp":0.944},{"date":"2026-09-22","home":"New York Liberty","away":"Atlanta Dream","hab":"NY","aab":"ATL","sp":4.5,"mp":0.615,"tot":160,"tot_lo":146,"tot_hi":205,"winner":"New York Liberty","wp":0.615},{"date":"2026-09-22","home":"Phoenix Mercury","away":"Dallas Wings","hab":"PHX","aab":"DAL","sp":0.6,"mp":0.556,"tot":170.8,"tot_lo":146,"tot_hi":196,"winner":"Phoenix Mercury","wp":0.556},{"date":"2026-09-22","home":"Washington Mystics","away":"Connecticut Sun","hab":"WAS","aab":"CONN","sp":7.2,"mp":0.664,"tot":166.7,"tot_lo":144,"tot_hi":192,"winner":"Washington Mystics","wp":0.664},{"date":"2026-09-23","home":"Chicago Sky","away":"Toronto Tempo","hab":"CHI","aab":"TOR","sp":-1.4,"mp":0.556,"tot":194.3,"tot_lo":155,"tot_hi":222,"winner":"Chicago Sky","wp":0.556},{"date":"2026-09-23","home":"Indiana Fever","away":"Minnesota Lynx","hab":"IND","aab":"MIN","sp":-1.1,"mp":0.372,"tot":171.4,"tot_lo":133,"tot_hi":203,"winner":"Minnesota Lynx","wp":0.628},{"date":"2026-09-23","home":"Las Vegas Aces","away":"Los Angeles Sparks","hab":"LV","aab":"LA","sp":10.2,"mp":0.919,"tot":192.2,"tot_lo":157,"tot_hi":222,"winner":"Las Vegas Aces","wp":0.919},{"date":"2026-09-23","home":"Portland Fire","away":"Golden State Valkyries","hab":"POR","aab":"GSV","sp":-7.4,"mp":0,"tot":172.1,"tot_lo":149,"tot_hi":197,"winner":"Golden State Valkyries","wp":1},{"date":"2026-09-24","home":"Connecticut Sun","away":"Toronto Tempo","hab":"CONN","aab":"TOR","sp":-2.4,"mp":0.372,"tot":180.2,"tot_lo":155,"tot_hi":197,"winner":"Toronto Tempo","wp":0.628},{"date":"2026-09-24","home":"New York Liberty","away":"Atlanta Dream","hab":"NY","aab":"ATL","sp":4.5,"mp":0.623,"tot":169.6,"tot_lo":140,"tot_hi":205,"winner":"New York Liberty","wp":0.623},{"date":"2026-09-24","home":"Seattle Storm","away":"Dallas Wings","hab":"SEA","aab":"DAL","sp":-5,"mp":0.313,"tot":172.1,"tot_lo":141,"tot_hi":196,"winner":"Dallas Wings","wp":0.687},{"date":"2026-09-24","home":"Washington Mystics","away":"Chicago Sky","hab":"WAS","aab":"CHI","sp":6.2,"mp":0.556,"tot":175,"tot_lo":137,"tot_hi":217,"winner":"Washington Mystics","wp":0.556},{"date":"2026-09-25","home":"Los Angeles Sparks","away":"Golden State Valkyries","hab":"LA","aab":"GSV","sp":-5.5,"mp":0.303,"tot":170.8,"tot_lo":147,"tot_hi":203,"winner":"Golden State Valkyries","wp":0.697},{"date":"2026-09-25","home":"Minnesota Lynx","away":"Indiana Fever","hab":"MIN","aab":"IND","sp":3.8,"mp":0.726,"tot":174.3,"tot_lo":139,"tot_hi":203,"winner":"Minnesota Lynx","wp":0.726},{"date":"2026-09-25","home":"Phoenix Mercury","away":"Las Vegas Aces","hab":"PHX","aab":"LV","sp":-2.8,"mp":0.372,"tot":160,"tot_lo":140,"tot_hi":198,"winner":"Las Vegas Aces","wp":0.628}],"meta":{"n_games":177,"n_teams":15,"avg_total":176.3,"avg_pace":82.6,"season":2026,"date_from":"2026-07-06","date_to":"2026-09-25","built":"2026-07-06","model_note":"Model v5 · Walk-forward"}};
+
+(function(){
+  const root=document.documentElement;
+  root.classList.add('auto');
+  const btn=document.getElementById('themeBtn');
+  btn.addEventListener('click',()=>{
+    root.classList.remove('auto');
+    if(root.classList.contains('dark')){root.classList.remove('dark')}
+    else{root.classList.add('dark')}
+  });
+})();
+
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDate(s){const[y,m,d]=s.split('-').map(Number);return MONTHS[m-1]+' '+d}
+function fmtSp(v){return (v>0?'+':'')+v.toFixed(1)}
+function pct(v){return Math.round(v*100)+'%'}
+
+const M=DATA.meta;
+document.getElementById('modelNote').textContent=M.model_note||'';
+document.getElementById('dl-season').textContent='Season '+M.season;
+document.getElementById('dl-range').textContent=fmtDate(M.date_from)+' \u2013 '+fmtDate(M.date_to)+', '+M.season;
+document.getElementById('dl-games').textContent=M.n_games+' games modeled';
+document.getElementById('strip').innerHTML=[
+  [M.n_teams,'Franchises'],[M.n_games,'Games projected'],
+  [M.avg_total,'Avg proj. total'],[M.avg_pace,'Avg pace (poss)']
+].map(([n,l])=>`<div class="cell"><div class="num">${n}</div><div class="lab">${l}</div></div>`).join('');
+
+const teams=DATA.teams;
+const lead=teams[0],maxEM=Math.max(...teams.map(t=>Math.abs(t.adj_em)));
+document.getElementById('powerLede').innerHTML=
+  `The model installs <b>${lead.team}</b> as the class of the league at a projected <b>${lead.wins}&ndash;${lead.losses}</b> over its remaining slate, powered by a ${lead.adj_em>0?'+':''}${lead.adj_em} adjusted efficiency margin. Bars run from a league-average baseline; right (teal&rarr;orange) is good, left is underwater. Tap any team for its detail.`;
+
+document.getElementById('ladder').innerHTML=teams.map(t=>{
+  const w=Math.abs(t.adj_em)/Math.max(maxEM,1e-6)*48;
+  const bar=t.adj_em>=0
+    ? `<div class="barfill pos" style="width:${w}%"></div>`
+    : `<div class="barfill neg" style="width:${w}%"></div>`;
+  return `<div class="rung ${t.playoff?'po':''}" tabindex="0" data-team="${t.abbr}" role="button" aria-expanded="false">
+    <div class="rk">${t.rank}</div>
+    <div class="body">
+      <div class="top">
+        <span class="nm">${t.team}</span>
+        <span class="ab">${t.abbr}</span>
+        <span class="tier">${t.tier}</span>
+      </div>
+      <div class="barwrap">${bar}<div class="barmid"></div></div>
+      <div class="det">
+        <span><b>${t.wins}&ndash;${t.losses}</b> proj</span>
+        <span>adj EM <b>${t.adj_em>0?'+':''}${t.adj_em}</b></span>
+        <span>off <b>${t.adj_off}</b></span>
+        <span>def <b>${t.adj_def}</b></span>
+        <span>pyth <b>${pct(t.pyth)}</b></span>
+      </div>
+    </div>
+    <div class="tdetail" id="td-${t.abbr}"><div class="inner">
+      <div class="miniline"><span>Conference</span><b>${t.conf}ern</b></div>
+      <div class="miniline"><span>Projected record (remaining)</span><b>${t.wins}&ndash;${t.losses}</b></div>
+      <div class="miniline"><span>Adjusted off. rating</span><b>${t.adj_off} pts/100</b></div>
+      <div class="miniline"><span>Adjusted def. rating</span><b>${t.adj_def} pts/100</b></div>
+      <div class="miniline"><span>Net efficiency</span><b>${t.adj_em>0?'+':''}${t.adj_em}</b></div>
+      <div class="miniline"><span>Pace</span><b>${t.pace} poss/40</b></div>
+      <div class="miniline"><span>Pythagorean win%</span><b>${pct(t.pyth)}</b></div>
+      <div class="miniline"><span>Playoff projection</span><b>${t.playoff?'In the field':'Outside looking in'}</b></div>
+    </div></div>
+  </div>`;
+}).join('');
+
+function toggleTeam(ab){
+  const td=document.getElementById('td-'+ab);
+  const rung=td.closest('.rung');
+  const open=td.classList.toggle('open');
+  rung.setAttribute('aria-expanded',open);
+}
+document.querySelectorAll('.rung').forEach(r=>{
+  r.addEventListener('click',()=>toggleTeam(r.dataset.team));
+  r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleTeam(r.dataset.team)}});
+});
+
+function confTable(conf,cls){
+  const list=teams.filter(t=>t.conf===conf).sort((a,b)=>b.wins-a.wins);
+  const rows=list.map((t,i)=>{
+    const cut=i===3?'cut':'';
+    return `<div class="crow ${cut}">
+      <span class="cr">${i+1}</span>
+      <span class="cn">${t.team}</span>
+      <span class="cw">${t.wins}&ndash;${t.losses}</span>
+      <span class="ce">${t.adj_em>0?'+':''}${t.adj_em}</span>
+    </div>`;
+  }).join('');
+  return `<div class="conftbl"><div class="ch ${cls}">${conf}ern Conference</div>${rows}</div>`;
+}
+document.getElementById('confgrid').innerHTML=confTable('East','')+confTable('West','west');
+
+const games=DATA.games;
+const byClose=[...games].sort((a,b)=>Math.abs(a.sp)-Math.abs(b.sp)).slice(0,6);
+const byBlow=[...games].sort((a,b)=>Math.abs(b.sp)-Math.abs(a.sp)).slice(0,6);
+const byOver=[...games].sort((a,b)=>b.tot-a.tot).slice(0,6);
+function gcard(g,cls,tag){
+  return `<div class="gcard ${cls}">
+    <div class="gtag">${tag}</div>
+    <div class="gdate">${fmtDate(g.date)} &middot; ${g.aab} at ${g.hab}</div>
+    <div class="gmatch">${g.away}<br><span style="font-size:13px;color:var(--ink-soft)">at</span> ${g.home}</div>
+    <div class="gline"><span>Projected winner</span><b>${g.winner}</b></div>
+    <div class="gline"><span>Win probability</span><b>${pct(g.wp)}</b></div>
+    <div class="gline"><span>Spread (home)</span><b>${fmtSp(g.sp)}</b></div>
+    <div class="gline"><span>Total</span><b>${g.tot} <span style="color:var(--ink-soft);font-weight:400">(${g.tot_lo}&ndash;${g.tot_hi})</span></b></div>
+  </div>`;
+}
+const MQ={
+  close:{list:byClose,cls:'teal',tag:'Coin flip'},
+  blow:{list:byBlow,cls:'',tag:'Mismatch'},
+  over:{list:byOver,cls:'gold',tag:'Track meet'}
+};
+function renderMarquee(key){
+  const m=MQ[key];
+  document.getElementById('marquee').innerHTML=m.list.map(g=>gcard(g,m.cls,m.tag)).join('');
+}
+renderMarquee('close');
+document.querySelectorAll('#marqueeTabs .tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('#marqueeTabs .tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    renderMarquee(t.dataset.mq);
+  });
+});
+
+const tf=document.getElementById('teamFilter'),mf=document.getElementById('monthFilter');
+[...teams].sort((a,b)=>a.team.localeCompare(b.team)).forEach(t=>{
+  tf.innerHTML+=`<option value="${t.abbr}">${t.team}</option>`;
+});
+const months=[...new Set(games.map(g=>g.date.slice(0,7)))].sort();
+months.forEach(m=>{const[y,mm]=m.split('-');mf.innerHTML+=`<option value="${m}">${MONTHS[+mm-1]} ${y}</option>`});
+document.getElementById('schedMeta').innerHTML=games.length+' games<br>'+fmtDate(M.date_from)+' \u2013 '+fmtDate(M.date_to);
+
+function renderSched(){
+  const team=tf.value,mon=mf.value;
+  let gs=games.filter(g=>{
+    if(team && g.hab!==team && g.aab!==team)return false;
+    if(mon && g.date.slice(0,7)!==mon)return false;
+    return true;
+  });
+  if(!gs.length){document.getElementById('sched').innerHTML='<div class="srow"><span class="teams" style="color:var(--ink-soft)">No games match this filter.</span></div>';return}
+  const byDay={};
+  gs.forEach(g=>{(byDay[g.date]=byDay[g.date]||[]).push(g)});
+  let html='';
+  Object.keys(byDay).sort().forEach(d=>{
+    html+=`<div class="daygroup"><div class="dayhdr">${fmtDate(d)}, ${d.slice(0,4)}</div>`;
+    byDay[d].forEach(g=>{
+      const homeWin=g.winner===g.home;
+      const awayCls=homeWin?'lose':'win', homeCls=homeWin?'win':'lose';
+      html+=`<div class="srow">
+        <div class="teams"><span class="${awayCls}">${g.away}</span><span class="at">@</span><span class="${homeCls}">${g.home}</span>
+          <div class="wpbar"><div class="f" style="width:${Math.round(g.wp*100)}%"></div></div>
+        </div>
+        <div class="nums">
+          <span><span class="b">${g.winner===g.home?g.hab:g.aab}</span><span class="s">win ${pct(g.wp)}</span></span>
+          <span><span class="b">${fmtSp(g.sp)}</span><span class="s">spread</span></span>
+          <span><span class="b">${g.tot}</span><span class="s">total</span></span>
+        </div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  document.getElementById('sched').innerHTML=html;
+}
+tf.addEventListener('change',renderSched);
+mf.addEventListener('change',renderSched);
+renderSched();
+
+document.getElementById('footnote').innerHTML=
+  `<b>How the model works.</b> HefML projects each of the ${M.n_games} remaining games using opponent-adjusted efficiency (a KenPom-style iterative strength-of-schedule adjustment), a recency-weighted Elo, four-factor and pace features, with probabilities calibrated against held-out results. Adjusted ratings are built walk-forward, so no game informs its own projection. Spreads are home-team margins; totals are combined points with a conformal prediction interval shown in parentheses.<br><br>`+
+  `<b>Reading the numbers.</b> "Adj EM" is points per 100 possessions versus an average opponent. "Pyth" is Pythagorean win expectation. Projected records sum win probabilities over the remaining schedule and will not be whole numbers. The model has no injury, trade, or roster news beyond what is already reflected in play &mdash; treat projections as priors, not prophecy.<br><br>`+
+  `<b>HefML &middot; The W Almanac ${M.season}.</b> Built ${M.built}. Self-contained; no live data. For entertainment and analysis.`;
+</script>
+</body>
+</html>
